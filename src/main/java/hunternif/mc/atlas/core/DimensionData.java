@@ -187,19 +187,17 @@ public class DimensionData implements ITileStorage {
 	public void syncOnPlayer(int atlasID, EntityPlayer player){
 		Log.info("Sending dimension #%d", dimension);
 		ArrayList<TileGroup> tgs = new ArrayList<TileGroup>(TileGroupsPacket.TILE_GROUPS_PER_PACKET);
-		int count = 0;
 		int total = 0;
 		for (Entry<ShortVec2, TileGroup> t:tileGroups.entrySet()){
 			tgs.add(t.getValue());
-			count++;
 			total++;
-			if (count >= TileGroupsPacket.TILE_GROUPS_PER_PACKET){
+			if (tgs.size() == TileGroupsPacket.TILE_GROUPS_PER_PACKET){
 				TileGroupsPacket p = new TileGroupsPacket(tgs, atlasID, dimension);
 				PacketDispatcher.sendTo(p, (EntityPlayerMP) player);
-				count = 0;
+				tgs = new ArrayList<TileGroup>(TileGroupsPacket.TILE_GROUPS_PER_PACKET);
 			}
 		}
-		if (count > 0){
+		if (!tgs.isEmpty()){
 			TileGroupsPacket p = new TileGroupsPacket(tgs, atlasID, dimension);
 			PacketDispatcher.sendTo(p, (EntityPlayerMP) player);
 		}
