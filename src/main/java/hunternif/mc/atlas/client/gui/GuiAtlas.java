@@ -15,6 +15,7 @@ import hunternif.mc.atlas.client.gui.core.GuiStates.IState;
 import hunternif.mc.atlas.client.gui.core.GuiStates.SimpleState;
 import hunternif.mc.atlas.client.gui.core.IButtonListener;
 import hunternif.mc.atlas.core.DimensionData;
+import hunternif.mc.atlas.core.Tile;
 import hunternif.mc.atlas.marker.DimensionMarkersData;
 import hunternif.mc.atlas.marker.Marker;
 import hunternif.mc.atlas.marker.MarkerTextureMap;
@@ -29,6 +30,7 @@ import hunternif.mc.atlas.util.Rect;
 
 import java.io.File;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 import net.minecraft.client.Minecraft;
@@ -37,6 +39,8 @@ import net.minecraft.client.resources.I18n;
 import net.minecraft.client.settings.KeyBinding;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
+import net.minecraft.world.biome.BiomeGenBase;
+import net.minecraft.world.chunk.Chunk;
 
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
@@ -65,6 +69,8 @@ public class GuiAtlas extends GuiComponent {
 	private boolean DEBUG_RENDERING = false;
 	private long[] renderTimes = new long[30];
 	private int renderTimesIndex = 0;
+	private boolean showingBiome;
+	private int inspectedX, inspectedZ, inspectedDimension;
 	
 	// States ==================================================================
 	
@@ -353,6 +359,7 @@ public class GuiAtlas extends GuiComponent {
 	@Override
 	public void initGui() {
 		super.initGui();
+		showingBiome = false;
 		state.switchTo(NORMAL); //TODO: his causes the Export PNG progress bar to disappear when resizing game window
 		Keyboard.enableRepeatEvents(true);
 		ScaledResolution resolution = new ScaledResolution(mc, mc.displayWidth, mc.displayHeight);
@@ -368,11 +375,17 @@ public class GuiAtlas extends GuiComponent {
 			return; // Don't remove the progress bar.
 		}
 		
-		// If clicked on the map, start dragging
-		int mapX = (width - MAP_WIDTH)/2;
-		int mapY = (height - MAP_HEIGHT)/2;
-		boolean isMouseOverMap = mouseX >= mapX && mouseX <= mapX + MAP_WIDTH &&
-				mouseY >= mapY && mouseY <= mapY + MAP_HEIGHT;
+		showingBiome = false;
+		boolean isMouseOverMap = isInsideMap(mouseX, mouseY);
+		if (mouseState == 1 && isMouseOverMap && player != null && biomeData != null
+				&& (state.is(NORMAL) || state.is(HIDING_MARKERS))
+				&& !getChildren().contains(markerFinalizer)) {
+			inspectedX = (int) Math.floor((mouseX - width / 2 - mapOffsetX) / mapScale);
+			inspectedZ = (int) Math.floor((mouseY - height / 2 - mapOffsetY) / mapScale);
+			inspectedDimension = player.dimension;
+			showingBiome = true;
+			return;
+		}
 		if (!state.is(NORMAL) && !state.is(HIDING_MARKERS)) {
 			if (state.is(PLACING_MARKER) // If clicked on the map, place marker:
 					&& isMouseOverMap && mouseState == 0 /* left click */) {
@@ -400,7 +413,7 @@ public class GuiAtlas extends GuiComponent {
 						stack.getItemDamage(), toDelete.getId());
 			}
 			state.switchTo(NORMAL);
-		} else if (isMouseOverMap && selectedButton == null) {
+		} else if (isMouseOverMap && selectedButton == null && mouseState == 0) {
 			isDragging = true;
 			dragMouseX = mouseX;
 			dragMouseY = mouseY;
@@ -708,9 +721,59 @@ public class GuiAtlas extends GuiComponent {
 		if (state.is(EXPORTING_IMAGE)) {
 			drawDefaultBackground();
 			progressBar.draw((width - 100)/2, height/2 - 34);
+		} else if (showingBiome && player.dimension == inspectedDimension) {
+			int x = worldXToScreenX(inspectedX);
+			int y = worldZToScreenY(inspectedZ);
+			if (isInsideMap(x, y)) {
+				drawHoveringText2(Collections.singletonList(inspectedBiomeLabel()), x, y, mc.fontRenderer);
+			}
 		}
 	}
 	
+	private boolean isInsideMap(int x, int y) {
+		int left = getGuiX() + CONTENT_X;
+		int top = getGuiY() + CONTENT_Y;
+		return x >= left && x < left + MAP_WIDTH && y >= top && y < top + MAP_HEIGHT;
+	}
+
+	private String inspectedBiomeLabel() {
+		int chunkX = inspectedX >> 4;
+		int chunkZ = inspectedZ >> 4;
+		Tile tile = biomeData.getTile(chunkX, chunkZ);
+		if (tile == null) return I18n.format("gui.antiqueatlas.biome.unexplored");
+
+		if (player.worldObj.getChunkProvider().chunkExists(chunkX, chunkZ)) {
+			Chunk chunk = player.worldObj.getChunkFromChunkCoords(chunkX, chunkZ);
+			if (chunk.isChunkLoaded) {
+				int id = chunk.getBiomeArray()[((inspectedZ & 15) << 4) | (inspectedX & 15)] & 255;
+				BiomeGenBase exact = id == 255 ? null : biomeById(id);
+				if (exact != null) {
+					return I18n.format("gui.antiqueatlas.biome.point", biomeName(exact));
+				}
+			}
+		}
+
+		// Atlas uses the river tile for both rivers and ordinary standing water.
+		if (tile.biomeID == BiomeGenBase.river.biomeID) {
+			return I18n.format("gui.antiqueatlas.biome.water");
+		}
+
+		BiomeGenBase recorded = biomeById(tile.biomeID);
+		return recorded == null ? I18n.format("gui.antiqueatlas.biome.unknown")
+				: I18n.format("gui.antiqueatlas.biome.chunk", biomeName(recorded));
+	}
+
+	private static BiomeGenBase biomeById(int id) {
+		BiomeGenBase[] biomes = BiomeGenBase.getBiomeGenArray();
+		return id >= 0 && id < biomes.length ? biomes[id] : null;
+	}
+
+	private static String biomeName(BiomeGenBase biome) {
+		String key = "mbo.biome." + biome.biomeName;
+		String translated = I18n.format(key);
+		return key.equals(translated) ? biome.biomeName : translated;
+	}
+
 	private void renderMarker(Marker marker, double scale) {
 		int markerX = worldXToScreenX(marker.getX());
 		int markerY = worldZToScreenY(marker.getZ());

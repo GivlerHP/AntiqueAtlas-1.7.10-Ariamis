@@ -27,3 +27,9 @@ tile.signpost.name=Signpost
 item.signpostMarker.name=Signpost Marker
 item.signpostMarker.desc=Right-click a signpost to name it
 gui.antiqueatlas.signpost.label=Inscription
+
+gui.antiqueatlas.biome.point=Biome: %s
+gui.antiqueatlas.biome.chunk=Biome: %s
+gui.antiqueatlas.biome.unexplored=Unexplored area
+gui.antiqueatlas.biome.unknown=No biome recorded here
+gui.antiqueatlas.biome.water=Water (biome unknown)
