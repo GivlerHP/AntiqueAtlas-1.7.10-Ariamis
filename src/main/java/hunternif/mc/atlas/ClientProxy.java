@@ -127,6 +127,14 @@ public class ClientProxy extends CommonProxy {
 	}
 	
 	@Override
+	public void updateAtlasTeleportPermission(int requestId, boolean allowed) {
+		Minecraft mc = Minecraft.getMinecraft();
+		mc.func_152344_a(() -> {
+			if (mc.currentScreen == guiAtlas) guiAtlas.updateTeleportPermission(requestId, allowed);
+		});
+	}
+
+	@Override
 	public void openAtlasGUI(ItemStack stack) {
 		Minecraft mc = Minecraft.getMinecraft();
 		if (mc.currentScreen == null) { // In-game screen

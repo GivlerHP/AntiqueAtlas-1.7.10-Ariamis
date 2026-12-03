@@ -5,6 +5,7 @@ import hunternif.mc.atlas.core.BiomeDetectorBase;
 import hunternif.mc.atlas.ext.ExtTileConfig;
 import hunternif.mc.atlas.ext.ExtTileIdMap;
 import hunternif.mc.atlas.util.Log;
+import hunternif.mc.atlas.network.server.AtlasTeleportPacket;
 
 import java.io.File;
 
@@ -20,6 +21,7 @@ import cpw.mods.fml.common.event.FMLPreInitializationEvent;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.TickEvent.Phase;
 import cpw.mods.fml.common.gameevent.TickEvent.PlayerTickEvent;
+import cpw.mods.fml.common.gameevent.TickEvent.ServerTickEvent;
 import cpw.mods.fml.common.network.simpleimpl.MessageContext;
 
 public class CommonProxy {
@@ -95,6 +97,13 @@ public class CommonProxy {
 		extTileIdMap.getOrCreatePseudoBiomeID(ExtTileIdMap.TILE_NETHER_THRONE);
 	}
 	
+	@SubscribeEvent
+	public void onServerTick(ServerTickEvent event) {
+		if (event.phase == Phase.END) AtlasTeleportPacket.processPending();
+	}
+
+	public void updateAtlasTeleportPermission(int requestId, boolean allowed) {}
+
 	public void openAtlasGUI(ItemStack stack) {}
 
 	/** Opens the dialog for naming a signpost at the given coordinates. */

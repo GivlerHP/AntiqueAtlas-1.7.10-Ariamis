@@ -9,6 +9,8 @@ import hunternif.mc.atlas.network.client.MarkersPacket;
 import hunternif.mc.atlas.network.client.TileGroupsPacket;
 import hunternif.mc.atlas.network.client.TileNameIDPacket;
 import hunternif.mc.atlas.network.client.TilesPacket;
+import hunternif.mc.atlas.network.client.AtlasTeleportPermissionPacket;
+import hunternif.mc.atlas.network.server.AtlasTeleportPacket;
 import hunternif.mc.atlas.network.server.AddMarkerPacket;
 import hunternif.mc.atlas.network.server.BrowsingPositionPacket;
 import hunternif.mc.atlas.network.server.RegisterTileIdPacket;
@@ -57,6 +59,8 @@ public class PacketDispatcher
 		registerMessage(RegisterTileIdPacket.class);
 		registerMessage(BrowsingPositionPacket.class);
 		registerMessage(SignpostLabelPacket.class);
+		registerMessage(AtlasTeleportPacket.class);
+		registerMessage(AtlasTeleportPermissionPacket.class);
 	}
 
 	/**

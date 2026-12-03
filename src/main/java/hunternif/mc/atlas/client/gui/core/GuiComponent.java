@@ -426,6 +426,11 @@ public class GuiComponent extends GuiScreen {
 	 * component's dimensions (i.e. if it won't fit in when drawn to the left
 	 * of the cursor, it will be drawn to the right instead). */
 	protected void drawHoveringText2(List<String> lines, int x, int y, FontRenderer font) {
+		drawHoveringText2(lines, x, y, font, 0, 0);
+	}
+
+	protected void drawHoveringText2(List<String> lines, int x, int y, FontRenderer font,
+			int minimumWidth, int extraHeight) {
 		if (!lines.isEmpty()) {
 			// Stencil test is used by VScrollingComponent to hide the content
 			// that is currently outside the viewport; that shouldn't affect
@@ -434,7 +439,7 @@ public class GuiComponent extends GuiScreen {
 			if (stencilEnabled) GL11.glDisable(GL11.GL_STENCIL_TEST);
 			RenderHelper.disableStandardItemLighting();
 			
-			int k = 0;
+			int k = minimumWidth;
 			for (String s : lines) {
 				int l = font.getStringWidth(s);
 
@@ -445,7 +450,7 @@ public class GuiComponent extends GuiScreen {
 
 			int i1 = x + 12;
 			int j1 = y - 12;
-			int k1 = 8;
+			int k1 = 8 + extraHeight;
 
 			if (lines.size() > 1) {
 				k1 += 2 + (lines.size() - 1) * 10;

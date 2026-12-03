@@ -32,3 +32,6 @@ gui.antiqueatlas.biome.chunk=Биом: %s
 gui.antiqueatlas.biome.unexplored=Неисследованная область
 gui.antiqueatlas.biome.unknown=Биом не записан в атласе
 gui.antiqueatlas.biome.water=Водоём (биом неизвестен)
+
+gui.antiqueatlas.teleport=Телепортироваться сюда
+gui.antiqueatlas.teleport.no_destination=В этой точке нет безопасного места для телепортации.

@@ -22,6 +22,7 @@ import hunternif.mc.atlas.marker.MarkerTextureMap;
 import hunternif.mc.atlas.marker.MarkersData;
 import hunternif.mc.atlas.network.PacketDispatcher;
 import hunternif.mc.atlas.network.server.BrowsingPositionPacket;
+import hunternif.mc.atlas.network.server.AtlasTeleportPacket;
 import hunternif.mc.atlas.util.AtlasRenderHelper;
 import hunternif.mc.atlas.util.ExportImageUtil;
 import hunternif.mc.atlas.util.Log;
@@ -34,6 +35,7 @@ import java.util.Collections;
 import java.util.List;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.client.settings.KeyBinding;
@@ -71,6 +73,9 @@ public class GuiAtlas extends GuiComponent {
 	private int renderTimesIndex = 0;
 	private boolean showingBiome;
 	private int inspectedX, inspectedZ, inspectedDimension;
+	private int teleportRequestId;
+	private boolean teleportAllowed;
+	private GuiButton teleportButton;
 	
 	// States ==================================================================
 	
@@ -360,6 +365,7 @@ public class GuiAtlas extends GuiComponent {
 	public void initGui() {
 		super.initGui();
 		showingBiome = false;
+		teleportButton = null;
 		state.switchTo(NORMAL); //TODO: his causes the Export PNG progress bar to disappear when resizing game window
 		Keyboard.enableRepeatEvents(true);
 		ScaledResolution resolution = new ScaledResolution(mc, mc.displayWidth, mc.displayHeight);
@@ -370,12 +376,20 @@ public class GuiAtlas extends GuiComponent {
 	
 	@Override
 	protected void mouseClicked(int mouseX, int mouseY, int mouseState) {
+		if (mouseState == 0 && teleportButton != null && player.dimension == inspectedDimension
+				&& teleportButton.mousePressed(mc, mouseX, mouseY)) {
+			PacketDispatcher.sendToServer(new AtlasTeleportPacket(teleportRequestId,
+					stack.getItemDamage(), inspectedDimension, inspectedX, inspectedZ, true));
+			close();
+			return;
+		}
 		super.mouseClicked(mouseX, mouseY, mouseState);
 		if (state.is(EXPORTING_IMAGE)) {
 			return; // Don't remove the progress bar.
 		}
 		
 		showingBiome = false;
+		teleportButton = null;
 		boolean isMouseOverMap = isInsideMap(mouseX, mouseY);
 		if (mouseState == 1 && isMouseOverMap && player != null && biomeData != null
 				&& (state.is(NORMAL) || state.is(HIDING_MARKERS))
@@ -384,6 +398,9 @@ public class GuiAtlas extends GuiComponent {
 			inspectedZ = (int) Math.floor((mouseY - height / 2 - mapOffsetY) / mapScale);
 			inspectedDimension = player.dimension;
 			showingBiome = true;
+			teleportAllowed = false;
+			PacketDispatcher.sendToServer(new AtlasTeleportPacket(++teleportRequestId,
+					stack.getItemDamage(), inspectedDimension, inspectedX, inspectedZ, false));
 			return;
 		}
 		if (!state.is(NORMAL) && !state.is(HIDING_MARKERS)) {
@@ -717,6 +734,7 @@ public class GuiAtlas extends GuiComponent {
 			GL11.glColor4f(1, 1, 1, 1);
 		}
 		
+		teleportButton = null;
 		// Draw progress overlay:
 		if (state.is(EXPORTING_IMAGE)) {
 			drawDefaultBackground();
@@ -725,11 +743,33 @@ public class GuiAtlas extends GuiComponent {
 			int x = worldXToScreenX(inspectedX);
 			int y = worldZToScreenY(inspectedZ);
 			if (isInsideMap(x, y)) {
-				drawHoveringText2(Collections.singletonList(inspectedBiomeLabel()), x, y, mc.fontRenderer);
+				String biome = inspectedBiomeLabel();
+				if (teleportAllowed) {
+					String action = I18n.format("gui.antiqueatlas.teleport");
+					int buttonWidth = mc.fontRenderer.getStringWidth(action) + 12;
+					int tooltipWidth = Math.max(mc.fontRenderer.getStringWidth(biome), buttonWidth);
+					int left = x + 12;
+					if (left + tooltipWidth > width - 5) left = x - 16 - tooltipWidth;
+					left = Math.max(5, left);
+					int buttonHeight = 20;
+					int buttonOffset = 12;
+					int contentHeight = buttonOffset + buttonHeight;
+					int top = Math.max(5, Math.min(y - 12, height - contentHeight - 6));
+					drawHoveringText2(Collections.singletonList(biome), left - 12, top + 12,
+							mc.fontRenderer, tooltipWidth, contentHeight - 8);
+					teleportButton = new GuiButton(0, left, top + buttonOffset, tooltipWidth, buttonHeight, action);
+					teleportButton.drawButton(mc, mouseX, mouseY);
+				} else {
+					drawHoveringText2(Collections.singletonList(biome), x, y, mc.fontRenderer);
+				}
 			}
 		}
 	}
 	
+	public void updateTeleportPermission(int requestId, boolean allowed) {
+		if (showingBiome && requestId == teleportRequestId) teleportAllowed = allowed;
+	}
+
 	private boolean isInsideMap(int x, int y) {
 		int left = getGuiX() + CONTENT_X;
 		int top = getGuiY() + CONTENT_Y;

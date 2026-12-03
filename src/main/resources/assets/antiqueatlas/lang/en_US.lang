@@ -33,3 +33,6 @@ gui.antiqueatlas.biome.chunk=Biome: %s
 gui.antiqueatlas.biome.unexplored=Unexplored area
 gui.antiqueatlas.biome.unknown=No biome recorded here
 gui.antiqueatlas.biome.water=Water (biome unknown)
+
+gui.antiqueatlas.teleport=Teleport here
+gui.antiqueatlas.teleport.no_destination=No safe landing spot at this point.
