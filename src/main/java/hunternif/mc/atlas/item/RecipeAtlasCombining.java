@@ -33,9 +33,9 @@ public class RecipeAtlasCombining implements IRecipe {
 		for (int i = 0; i < inv.getSizeInventory(); ++i) {
 			ItemStack stack = inv.getStackInSlot(i);
 			if (stack != null) {
-				if (stack.getItem() == AntiqueAtlasMod.itemAtlas) {
+				if (stack.getItem() instanceof ItemAtlas) {
 					atlasesFound++;
-				}
+				} else return false;
 			}
 		}
 		return atlasesFound > 1;
@@ -48,7 +48,7 @@ public class RecipeAtlasCombining implements IRecipe {
 		for (int i = 0; i < inv.getSizeInventory(); ++i) {
 			ItemStack stack = inv.getStackInSlot(i);
 			if (stack != null) {
-				if (stack.getItem() == AntiqueAtlasMod.itemAtlas) {
+				if (stack.getItem() instanceof ItemAtlas) {
 					if (firstAtlas == null) {
 						firstAtlas = stack;
 					} else {
@@ -58,7 +58,9 @@ public class RecipeAtlasCombining implements IRecipe {
 			}
 		}
 		if (atlasIds.size() < 1) return null;
-		return firstAtlas;
+		ItemStack result = firstAtlas.copy();
+		result.stackSize = 1;
+		return result;
 	}
 
 	@Override
@@ -74,7 +76,7 @@ public class RecipeAtlasCombining implements IRecipe {
 	@SubscribeEvent
 	public void onCrafted(ItemCraftedEvent event) {
 		// Make sure it's the same recipe:
-		if (event.crafting.getItem() != AntiqueAtlasMod.itemAtlas || !matches(event.craftMatrix)) {
+		if (!(event.crafting.getItem() instanceof ItemAtlas) || !matches(event.craftMatrix)) {
 			return;
 		}
 		World world = event.player.worldObj;

@@ -13,7 +13,18 @@ import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 
 public class ItemEmptyAtlas extends Item {
+	private final ItemAtlas filledItem;
+
 	public ItemEmptyAtlas() {
+		this(AntiqueAtlasMod.itemAtlas);
+	}
+
+	public ItemEmptyAtlas(ItemAtlas filledItem) {
+		this.filledItem = filledItem;
+	}
+
+	public ItemAtlas getFilledItem() {
+		return filledItem;
 	}
 	
 	@Override
@@ -27,7 +38,7 @@ public class ItemEmptyAtlas extends Item {
 		if (world.isRemote) return stack;
 		
 		int atlasID = world.getUniqueDataId(ItemAtlas.WORLD_ATLAS_DATA_ID);
-		ItemStack atlasStack = new ItemStack(AntiqueAtlasMod.itemAtlas, 1, atlasID);
+		ItemStack atlasStack = new ItemStack(filledItem, 1, atlasID);
 		
 		AtlasData atlasData = AntiqueAtlasMod.atlasData.getAtlasData(atlasID, world);
 		atlasData.getDimensionData(player.dimension).setBrowsingPosition(

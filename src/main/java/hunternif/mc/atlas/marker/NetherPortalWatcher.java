@@ -1,5 +1,7 @@
 package hunternif.mc.atlas.marker;
 
+import hunternif.mc.atlas.item.ItemAtlas;
+
 import hunternif.mc.atlas.AntiqueAtlasMod;
 import hunternif.mc.atlas.api.AtlasAPI;
 import hunternif.mc.atlas.util.DummyWorldAccess;
@@ -90,7 +92,7 @@ public class NetherPortalWatcher extends DummyWorldAccess {
 		// We need the very specific dimension each time.
 		World world = MinecraftServer.getServer().worldServerForDimension(dimension);
 		for (ItemStack stack : player.inventory.mainInventory) {
-			if (stack == null || stack.getItem() != AntiqueAtlasMod.itemAtlas) continue;
+			if (stack == null || !(stack.getItem() instanceof ItemAtlas)) continue;
 			// Can't use entity.dimension here, because its value has already been updated!
 			DimensionMarkersData data = AntiqueAtlasMod.markersData.getMarkersData(stack, world)
 					.getMarkersDataInDimension(dimension);

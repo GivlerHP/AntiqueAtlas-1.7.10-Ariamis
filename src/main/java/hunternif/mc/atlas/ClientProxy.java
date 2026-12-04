@@ -1,5 +1,7 @@
 package hunternif.mc.atlas;
 
+import hunternif.mc.atlas.item.ItemAtlas;
+
 import static hunternif.mc.atlas.client.TextureSet.*;
 import static net.minecraft.world.biome.BiomeGenBase.*;
 import hunternif.mc.atlas.client.BiomeTextureConfig;
@@ -421,12 +423,12 @@ public class ClientProxy extends CommonProxy {
 		if (baubles != null) {
 			for (int slot = 0; slot < baubles.getSizeInventory(); slot++) {
 				ItemStack stack = baubles.getStackInSlot(slot);
-				if (stack != null && stack.getItem() == AntiqueAtlasMod.itemAtlas) return stack;
+				if (stack != null && stack.getItem() instanceof ItemAtlas) return stack;
 			}
 		}
 		for (int slot = 0; slot < player.inventory.mainInventory.length; slot++) {
 			ItemStack stack = player.inventory.mainInventory[slot];
-			if (stack != null && stack.getItem() == AntiqueAtlasMod.itemAtlas) return stack;
+			if (stack != null && stack.getItem() instanceof ItemAtlas) return stack;
 		}
 		return null;
 	}

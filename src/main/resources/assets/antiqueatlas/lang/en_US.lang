@@ -36,3 +36,9 @@ gui.antiqueatlas.biome.water=Water (biome unknown)
 
 gui.antiqueatlas.teleport=Teleport here
 gui.antiqueatlas.teleport.no_destination=No safe landing spot at this point.
+
+item.magicAtlas.name=Magic Atlas
+item.emptyMagicAtlas.name=Empty Magic Atlas
+tc.research_name.ANTIQUEATLAS_MAGIC=Magic Atlas
+tc.research_text.ANTIQUEATLAS_MAGIC=The last thing you lose
+antiqueatlas.research.magicAtlas=An ordinary atlas remembers every road you have travelled. Yet even the most painstaking survey is of little use if the book ends up on the wrong side of your grave.<BR>The thaumometer revealed an odd affinity between the ink and the hand that turns the pages. By fixing that trace with a pearl from the End, you can persuade the book to follow its bearer through a journey a cartographer seldom plans to make twice.<BR>The enchantment clings to the binding. Two atlases bearing the same number will still agree on the lay of the land, even if only one has learned its way back.

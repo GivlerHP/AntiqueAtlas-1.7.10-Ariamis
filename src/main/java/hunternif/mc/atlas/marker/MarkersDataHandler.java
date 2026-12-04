@@ -1,5 +1,7 @@
 package hunternif.mc.atlas.marker;
 
+import hunternif.mc.atlas.item.ItemAtlas;
+
 import hunternif.mc.atlas.AntiqueAtlasMod;
 
 import java.util.Map;
@@ -23,7 +25,7 @@ public class MarkersDataHandler {
 	
 	/** Loads data for the given atlas or creates a new one. */
 	public MarkersData getMarkersData(ItemStack stack, World world) {
-		if (stack.getItem() == AntiqueAtlasMod.itemAtlas) {
+		if (stack.getItem() instanceof ItemAtlas) {
 			return getMarkersData(stack.getItemDamage(), world);
 		} else {
 			return null;

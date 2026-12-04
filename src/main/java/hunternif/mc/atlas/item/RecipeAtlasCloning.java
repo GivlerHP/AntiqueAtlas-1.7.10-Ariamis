@@ -1,74 +1,61 @@
 package hunternif.mc.atlas.item;
 
-import hunternif.mc.atlas.AntiqueAtlasMod;
+import cpw.mods.fml.common.eventhandler.SubscribeEvent;
+import cpw.mods.fml.common.gameevent.PlayerEvent.ItemCraftedEvent;
+import net.minecraft.inventory.IInventory;
 import net.minecraft.inventory.InventoryCrafting;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.crafting.IRecipe;
 import net.minecraft.world.World;
 
 public class RecipeAtlasCloning implements IRecipe {
-
 	@Override
 	public boolean matches(InventoryCrafting inv, World world) {
-		int i = 0; // number of empty atlases
-		ItemStack filledAtlas = null;
-
-		for (int j = 0; j < inv.getSizeInventory(); ++j) {
-			ItemStack stack = inv.getStackInSlot(j);
-		
-			if (stack != null) {
-				if (stack.getItem() == AntiqueAtlasMod.itemAtlas) {
-					if (filledAtlas != null) {
-						return false;
-					}
-					filledAtlas = stack;
-				} else {
-					if (stack.getItem() != AntiqueAtlasMod.itemEmptyAtlas) {
-						return false;
-					}
-					i++;
-				}
-			}
-		}
-
-		return filledAtlas != null && i > 0;
+		return getCraftingResult(inv) != null;
 	}
 
 	@Override
 	public ItemStack getCraftingResult(InventoryCrafting inv) {
-		int i = 0; // number of new copies
-		ItemStack filledAtlas = null;
+		ItemStack source = findSource(inv);
+		if (source == null) return null;
 
-		for (int j = 0; j < inv.getSizeInventory(); ++j) {
-			ItemStack stack = inv.getStackInSlot(j);
-
-			if (stack != null) {
-				if (stack.getItem() == AntiqueAtlasMod.itemAtlas) {
-					if (filledAtlas != null) {
-						return null;
-					}
-					filledAtlas = stack;
-				} else {
-					if (stack.getItem() != AntiqueAtlasMod.itemEmptyAtlas) {
-						return null;
-					}
-					i++;
-				}
-			}
+		ItemEmptyAtlas blank = null;
+		int copies = 0;
+		for (int slot = 0; slot < inv.getSizeInventory(); slot++) {
+			ItemStack stack = inv.getStackInSlot(slot);
+			if (stack == null || stack == source) continue;
+			if (!(stack.getItem() instanceof ItemEmptyAtlas) || (blank != null && stack.getItem() != blank)) return null;
+			blank = (ItemEmptyAtlas) stack.getItem();
+			copies++;
 		}
+		if (blank == null) return null;
 
-		if (filledAtlas != null && i >= 1) {
-			ItemStack newAtlas = new ItemStack(AntiqueAtlasMod.itemAtlas, i + 1, filledAtlas.getItemDamage());
+		ItemAtlas target = blank.getFilledItem();
+		ItemStack result = new ItemStack(target, copies + (source.getItem() == target ? 1 : 0), source.getItemDamage());
+		if (source.hasDisplayName()) result.setStackDisplayName(source.getDisplayName());
+		return result;
+	}
 
-			if (filledAtlas.hasDisplayName()) {
-				newAtlas.setStackDisplayName(filledAtlas.getDisplayName());
-			}
-
-			return newAtlas;
+	private ItemStack findSource(IInventory inv) {
+		ItemStack source = null;
+		for (int slot = 0; slot < inv.getSizeInventory(); slot++) {
+			ItemStack stack = inv.getStackInSlot(slot);
+			if (stack == null || !(stack.getItem() instanceof ItemAtlas)) continue;
+			if (source != null) return null;
+			source = stack;
 		}
-		else
-		{
-			return null;
+		return source;
+	}
+
+	@SubscribeEvent
+	public void onCrafted(ItemCraftedEvent event) {
+		if (!(event.craftMatrix instanceof InventoryCrafting) || !(event.crafting.getItem() instanceof ItemAtlas)) return;
+		ItemStack source = findSource(event.craftMatrix);
+		if (source == null || source.getItem() == event.crafting.getItem()) return;
+		ItemStack result = getCraftingResult((InventoryCrafting) event.craftMatrix);
+		if (result != null && result.isItemEqual(event.crafting)) {
+			// SlotCrafting consumes one item from every occupied slot after this event.
+			source.stackSize++;
 		}
 	}
 
@@ -81,5 +68,4 @@ public class RecipeAtlasCloning implements IRecipe {
 	public ItemStack getRecipeOutput() {
 		return null;
 	}
-
 }

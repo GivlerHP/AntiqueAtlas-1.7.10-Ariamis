@@ -60,6 +60,9 @@ repositories {
 
 
 dependencies {
+    def thaumcraftJar = findProperty('thaumcraftDevJar') ?:
+            '../MoreBeyondOrdinary/libs/Thaumcraft-4-Ariamis-4.2.5.5-deobf.jar'
+    compileOnly files(thaumcraftJar)
     implementation name: 'bukkit'
     implementation name: 'Baubles'
     testImplementation 'junit:junit:4.12'

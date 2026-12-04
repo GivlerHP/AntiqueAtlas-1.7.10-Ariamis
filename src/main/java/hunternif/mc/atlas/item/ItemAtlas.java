@@ -39,13 +39,14 @@ public class ItemAtlas extends Item implements IBauble {
 	private SettingsConfig settings;
 
 	public static boolean playerHasAtlas(EntityPlayer player, int atlasID) {
-		ItemStack requested = new ItemStack(AntiqueAtlasMod.itemAtlas, 1, atlasID);
-		if (player.inventory.hasItemStack(requested)) return true;
+		for (ItemStack stack : player.inventory.mainInventory) {
+			if (stack != null && stack.getItem() instanceof ItemAtlas && stack.getItemDamage() == atlasID) return true;
+		}
 		IInventory baubles = BaublesApi.getBaubles(player);
 		if (baubles == null) return false;
 		for (int slot = 0; slot < baubles.getSizeInventory(); slot++) {
 			ItemStack stack = baubles.getStackInSlot(slot);
-			if (stack != null && stack.isItemEqual(requested)) return true;
+			if (stack != null && stack.getItem() instanceof ItemAtlas && stack.getItemDamage() == atlasID) return true;
 		}
 		return false;
 	}

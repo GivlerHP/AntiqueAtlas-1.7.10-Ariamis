@@ -1,5 +1,7 @@
 package hunternif.mc.atlas.core;
 
+import hunternif.mc.atlas.item.ItemAtlas;
+
 import hunternif.mc.atlas.AntiqueAtlasMod;
 
 import java.util.Map;
@@ -23,7 +25,7 @@ public class AtlasDataHandler {
 	
 	/** Loads data for the given atlas ID or creates a new one. */
 	public AtlasData getAtlasData(ItemStack stack, World world) {
-		if (stack.getItem() == AntiqueAtlasMod.itemAtlas) {
+		if (stack.getItem() instanceof ItemAtlas) {
 			return getAtlasData(stack.getItemDamage(), world);
 		} else {
 			return null;

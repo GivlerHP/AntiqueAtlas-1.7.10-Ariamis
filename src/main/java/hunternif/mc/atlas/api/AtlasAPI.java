@@ -1,5 +1,7 @@
 package hunternif.mc.atlas.api;
 
+import hunternif.mc.atlas.item.ItemAtlas;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -39,7 +41,7 @@ public class AtlasAPI {
 	public static List<Integer> getPlayerAtlases(EntityPlayer player) {
 		List<Integer> list = new ArrayList<Integer>();
 		for (ItemStack stack : player.inventory.mainInventory) {
-			if (stack != null && stack.getItem() == AntiqueAtlasMod.itemAtlas) {
+			if (stack != null && stack.getItem() instanceof ItemAtlas) {
 				list.add(stack.getItemDamage());
 			}
 		}

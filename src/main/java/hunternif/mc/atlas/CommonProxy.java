@@ -1,5 +1,7 @@
 package hunternif.mc.atlas;
 
+import hunternif.mc.atlas.item.ItemAtlas;
+
 import baubles.api.BaublesApi;
 import hunternif.mc.atlas.core.BiomeDetectorBase;
 import hunternif.mc.atlas.ext.ExtTileConfig;
@@ -53,8 +55,8 @@ public class CommonProxy {
 		if (baubles == null) return;
 		for (int slot = 0; slot < baubles.getSizeInventory(); slot++) {
 			ItemStack stack = baubles.getStackInSlot(slot);
-			if (stack != null && stack.getItem() == AntiqueAtlasMod.itemAtlas) {
-				AntiqueAtlasMod.itemAtlas.onUpdate(stack, event.player.worldObj, event.player, slot, false);
+			if (stack != null && stack.getItem() instanceof ItemAtlas) {
+				((ItemAtlas) stack.getItem()).onUpdate(stack, event.player.worldObj, event.player, slot, false);
 			}
 		}
 	}

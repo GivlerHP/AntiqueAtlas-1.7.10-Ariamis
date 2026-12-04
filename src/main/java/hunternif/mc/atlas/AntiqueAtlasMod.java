@@ -2,6 +2,7 @@ package hunternif.mc.atlas;
 
 import static net.minecraftforge.oredict.RecipeSorter.Category.SHAPELESS;
 import hunternif.mc.atlas.core.AtlasDataHandler;
+import hunternif.mc.atlas.integration.thaumcraft.ThaumcraftCompat;
 import hunternif.mc.atlas.ext.DeathWatcher;
 import hunternif.mc.atlas.ext.ExtBiomeDataHandler;
 import hunternif.mc.atlas.ext.NetherFortressWatcher;
@@ -37,7 +38,7 @@ import cpw.mods.fml.common.event.FMLPreInitializationEvent;
 import cpw.mods.fml.common.registry.GameRegistry;
 
 @Mod(modid=AntiqueAtlasMod.ID, name=AntiqueAtlasMod.NAME, version=AntiqueAtlasMod.VERSION,
-	acceptableRemoteVersions="[" + AntiqueAtlasMod.VERSION + "]")
+	dependencies="after:Thaumcraft", acceptableRemoteVersions="[" + AntiqueAtlasMod.VERSION + "]")
 public class AntiqueAtlasMod {
 	public static final String ID = "antiqueatlas";
 	public static final String NAME = "Antique Atlas";
@@ -77,6 +78,7 @@ public class AntiqueAtlasMod {
 		
 		GameRegistry.registerItem(itemAtlas, "antiqueAtlas");
 		GameRegistry.registerItem(itemEmptyAtlas, "emptyAntiqueAtlas");
+		ThaumcraftCompat.preInit();
 
 		// The signpost and its marker item are admin tools, deliberately
 		// left without crafting recipes:
@@ -96,7 +98,9 @@ public class AntiqueAtlasMod {
 		GameRegistry.addShapelessRecipe(new ItemStack(itemEmptyAtlas), Items.book, Items.compass);
 		
 		RecipeSorter.register("antiqueatlas:atlascloning",   RecipeAtlasCloning.class,   SHAPELESS, "after:minecraft:shapeless");
-		GameRegistry.addRecipe(new RecipeAtlasCloning());
+		RecipeAtlasCloning cloning = new RecipeAtlasCloning();
+		GameRegistry.addRecipe(cloning);
+		FMLCommonHandler.instance().bus().register(cloning);
 		
 		RecipeSorter.register("antiqueatlas:atlascombining",   RecipeAtlasCombining.class,   SHAPELESS, "after:minecraft:shapeless");
 		RecipeAtlasCombining recipeCombining = new RecipeAtlasCombining();
@@ -121,6 +125,7 @@ public class AntiqueAtlasMod {
 	
 	@EventHandler
 	public void postInit(FMLPostInitializationEvent event) {
+		ThaumcraftCompat.postInit();
 		proxy.postInit(event);
 	}
 }
